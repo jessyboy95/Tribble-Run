@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Tribble Run</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101827;
+      color: #f7f8fc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(86, 109, 255, .2), transparent 42%),
+        linear-gradient(145deg, #101827 0%, #171a36 55%, #20204a 100%);
+    }
+
+    .scene {
+      width: min(100% - 2rem, 760px);
+      padding: clamp(2rem, 7vw, 5rem) 1.5rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 .75rem;
+      color: #aab4ff;
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3rem, 10vw, 6.5rem);
+      line-height: .98;
+      letter-spacing: -.075em;
+    }
+
+    h1 span {
+      color: #a9afff;
+      background: linear-gradient(100deg, #b5a5ff, #76d9ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      margin: 1.25rem 0 0;
+      color: #b7bfd2;
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+    }
+
+    .runner-stage {
+      position: relative;
+      width: min(100%, 430px);
+      height: 245px;
+      margin: 2rem auto 1.8rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+      box-shadow: 0 24px 80px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.06);
+    }
+
+    .runner-stage::before, .runner-stage::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d7d4ff;
+      opacity: .8;
+      box-shadow: 94px 44px #91e4ff, -112px 69px #b6a8ff, 144px -47px #91e4ff, -153px -42px #b6a8ff;
+    }
+    .runner-stage::before { top: 42px; left: 44px; }
+    .runner-stage::after { right: 51px; bottom: 47px; transform: scale(.7); }
+
+    .ground {
+      position: absolute;
+      right: 12%;
+      bottom: 57px;
+      left: 12%;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, rgba(163,174,255,.7), transparent);
+    }
+
+    .stickman {
+      position: relative;
+      z-index: 1;
+      width: 150px;
+      height: 190px;
+      animation: bounce .42s ease-in-out infinite alternate;
+      filter: drop-shadow(0 10px 24px rgba(126, 117, 255, .25));
+    }
+
+    .stickman svg { width: 100%; height: 100%; overflow: visible; }
+    .limb { transform-box: fill-box; transform-origin: top center; }
+    .arm-back { animation: arm-back .42s ease-in-out infinite alternate; }
+    .arm-front { animation: arm-front .42s ease-in-out infinite alternate; }
+    .leg-back { animation: leg-back .42s ease-in-out infinite alternate; }
+    .leg-front { animation: leg-front .42s ease-in-out infinite alternate; }
+
+    .play-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .7rem;
+      min-width: 168px;
+      padding: 1rem 1.6rem;
+      border: 0;
+      border-radius: 999px;
+      color: #11152a;
+      background: linear-gradient(110deg, #c0aaff, #83e3ff);
+      box-shadow: 0 10px 30px rgba(130, 157, 255, .25), inset 0 1px rgba(255,255,255,.8);
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .play-button:hover { transform: translateY(-3px); filter: brightness(1.06); box-shadow: 0 15px 38px rgba(130,157,255,.35); }
+    .play-button:active { transform: translateY(0) scale(.98); }
+    .play-button:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+    .play-button svg { width: 17px; height: 17px; }
+    .hint { margin: 1rem 0 0; color: #8e98b1; font-size: .82rem; }
+
+    @keyframes bounce { from { transform: translateY(2px); } to { transform: translateY(-9px); } }
+    @keyframes arm-back { from { transform: rotate(38deg); } to { transform: rotate(-32deg); } }
+    @keyframes arm-front { from { transform: rotate(-35deg); } to { transform: rotate(38deg); } }
+    @keyframes leg-back { from { transform: rotate(-38deg); } to { transform: rotate(35deg); } }
+    @keyframes leg-front { from { transform: rotate(36deg); } to { transform: rotate(-38deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <p class="eyebrow">A tiny run. A big adventure.</p>
+    <h1>Tribble <span>Run</span></h1>
+    <p class="tagline">Ready, set, smile!</p>
+
+    <div class="runner-stage" role="img" aria-label="A smiling stickman running in place">
+      <div class="stickman" aria-hidden="true">
+        <svg viewBox="0 0 150 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#F7F8FC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+            <!-- legs -->
+            <path class="limb leg-back" d="M75 119 L74 145 L48 164 L34 164" />
+            <path class="limb leg-front" d="M75 119 L82 145 L105 157 L120 154" />
+            <!-- arms -->
+            <path class="limb arm-back" d="M75 75 L57 91 L43 78" />
+            <path class="limb arm-front" d="M75 75 L93 88 L108 71" />
+            <!-- body -->
+            <path d="M75 71 L75 119" />
+            <!-- head -->
+            <circle cx="75" cy="43" r="25" fill="#F7F8FC" stroke="#F7F8FC" />
+            <circle cx="67" cy="40" r="2.5" fill="#24264B" stroke="none" />
+            <circle cx="83" cy="40" r="2.5" fill="#24264B" stroke="none" />
+            <path d="M66 49 Q75 59 84 49" stroke="#24264B" stroke-width="3.5" />
+          </g>
+        </svg>
+      </div>
+      <div class="ground" aria-hidden="true"></div>
+    </div>
+
+    <button class="play-button" type="button" onclick="alert('The run is coming soon!')">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.7a1 1 0 0 1 1.5-.86l8 5.3a1 1 0 0 1 0 1.72l-8 5.3a1 1 0 0 1-1.5-.86V4.7Z"/></svg>
+      Play
+    </button>
+    <p class="hint">Your next little adventure awaits</p>
+  </main>
+</body>
+</html>
